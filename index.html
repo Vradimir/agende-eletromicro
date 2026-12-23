@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pré-Ordem de Serviço | Eletromicro & Eletro21</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0a355c;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --success: #15803d;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .header p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
+    form { padding: 24px 20px; }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 6px;
+      margin: 20px 0 14px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .col-full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .doc-toggle {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 5px;
+      font-size: 0.86rem;
+    }
+    .doc-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0;
+    }
+    .doc-toggle input { width: auto; }
+    .cep-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-cep {
+      padding: 0 14px;
+      min-width: auto;
+      flex: 0 0 auto;
+      background: #e5e7eb;
+      color: #111827;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .btn-cep:hover { background: #d1d5db; }
+    .cep-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      min-height: 18px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    button.action-btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-submit:hover { background: var(--primary-hover); }
+    .btn-copy {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .btn-copy:hover { background: #d1d5db; }
+    .toast {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: var(--success);
+      font-weight: 600;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Pré-Ordem de Serviço — Eletromicro</h1>
+      <p>Preencha os dados abaixo para registrar seu atendimento técnico</p>
+    </div>
+
+    <form id="osForm" action="https://formsubmit.co/microeletromicro@gmail.com" method="POST">
+      <input type="hidden" name="_subject" value="Nova Solicitação de Ordem de Serviço - Eletromicro" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+
+      <div class="section-title">1. Dados do Cliente</div>
+      <div class="grid">
+        <div class="col-full">
+          <label for="nome">Nome e Sobrenome *</label>
+          <input type="text" id="nome" name="Nome_e_Sobrenome" placeholder="Ex: João da Silva" required />
+        </div>
+
+        <div>
+          <label for="whatsapp">Telefone com WhatsApp *</label>
+          <input type="tel" id="whatsapp" name="Telefone_WhatsApp" placeholder="(31) 99999-9999" maxlength="15" required />
+        </div>
+
+        <div>
+          <div class="doc-toggle">
+            <label><input type="radio" name="Tipo_Documento" value="CPF" checked onchange="alternarDocumento('CPF')" /> CPF (Pessoa Física)</label>
+            <label><input type="radio" name="Tipo_Documento" value="CNPJ" onchange="alternarDocumento('CNPJ')" /> CNPJ (Empresa)</label>
+          </div>
+          <input type="text" id="documento" name="CPF_ou_CNPJ" placeholder="000.000.000-00" maxlength="18" required />
+        </div>
+      </div>
+
+      <div class="section-title">2. Endereço</div>
+      <div class="grid">
+        <div>
+          <label for="cep">CEP *</label>
+          <div class="cep-row">
+            <input type="text" id="cep" name="CEP" placeholder="00000-000" maxlength="9" required />
+            <button type="button" class="btn-cep" onclick="buscarCEPManual()">Buscar</button>
+          </div>
+          <div id="cepStatus" class="cep-status">Digite os 8 dígitos do CEP para buscar automaticamente</div>
+        </div>
+
+        <div>
+          <label for="numero">Nº da Rua *</label>
+          <input type="text" id="numero" name="Numero" placeholder="Ex: 1014" required />
+        </div>
+
+        <div class="col-full">
+          <label for="rua">Rua / Logradouro *</label>
+          <input type="text" id="rua" name="Rua" placeholder="Preenchido pelo CEP ou digite aqui" required />
+        </div>
+
+        <div>
+          <label for="complemento">Complemento</label>
+          <input type="text" id="complemento" name="Complemento" placeholder="Apto, Bloco, Loja, Casa..." />
+        </div>
+
+        <div>
+          <label for="bairro">Bairro *</label>
+          <input type="text" id="bairro" name="Bairro" placeholder="Preenchido pelo CEP" required />
+        </div>
+
+        <div>
+          <label for="cidade">Cidade *</label>
+          <input type="text" id="cidade" name="Cidade" placeholder="Belo Horizonte" required />
+        </div>
+
+        <div>
+          <label for="estado">Estado (UF) *</label>
+          <input type="text" id="estado" name="Estado" placeholder="MG" maxlength="2" required />
+        </div>
+      </div>
+
+      <div class="section-title">3. Dados do Equipamento</div>
+      <div class="grid">
+        <div>
+          <label for="equipamento">Equipamento *</label>
+          <input type="text" id="equipamento" name="Equipamento" placeholder="Ex: Smart TV, Notebook, Micro-ondas..." required />
+        </div>
+
+        <div>
+          <label for="modelo">Marca e Modelo *</label>
+          <input type="text" id="modelo" name="Modelo" placeholder="Ex: LG 50UN7310 / Dell Inspiron" required />
+        </div>
+
+        <div class="col-full">
+          <label for="defeito">Defeito Relatado *</label>
+          <textarea id="defeito" name="Defeito" rows="3" placeholder="Descreva o problema apresentado pelo aparelho..." required></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="action-btn btn-submit">📧 Enviar para E-mail</button>
+        <button type="button" class="action-btn btn-copy" onclick="copiarParaOS()">📋 Copiar Dados (OS Local)</button>
+      </div>
+      <div id="toast" class="toast">✅ Dados copiados! Cole (Ctrl + V) na sua Ordem de Serviço local.</div>
+    </form>
+  </div>
+
+  <script>
+    let tipoDocAtual = 'CPF';
+
+    function alternarDocumento(tipo) {
+      tipoDocAtual = tipo;
+      const input = document.getElementById('documento');
+      input.value = '';
+      input.placeholder = tipo === 'CPF' ? '000.000.000-00' : '00.000.000/0000-00';
+      input.maxLength = tipo === 'CPF' ? 14 : 18;
+      input.focus();
+    }
+
+    function aplicarMascaraTelefone(valor) {
+      let v = valor.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) {
+        return v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3');
+      } else if (v.length > 2) {
+        return v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+      } else if (v.length > 0) {
+        return v.replace(/^(\d*)/, '($1');
+      }
+      return v;
+    }
+
+    function aplicarMascaraDocumento(valor) {
+      let v = valor.replace(/\D/g, '');
+      if (tipoDocAtual === 'CPF') {
+        v = v.slice(0, 11);
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      } else {
+        v = v.slice(0, 14);
+        v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+        v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+        v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+        v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      }
+      return v;
+    }
+
+    function aplicarMascaraCEP(valor) {
+      let v = valor.replace(/\D/g, '').slice(0, 8);
+      if (v.length > 5) {
+        return v.replace(/^(\d{5})(\d{0,3})/, '$1-$2');
+      }
+      return v;
+    }
+
+    const inputWhatsapp = document.getElementById('whatsapp');
+    inputWhatsapp.addEventListener('input', function (e) {
+      e.target.value = aplicarMascaraTelefone(e.target.value);
+    });
+
+    const inputDocumento = document.getElementById('documento');
+    inputDocumento.addEventListener('input', function (e) {
+      e.target.value = aplicarMascaraDocumento(e.target.value);
+    });
+
+    const inputCep = document.getElementById('cep');
+    inputCep.addEventListener('input', function (e) {
+      e.target.value = aplicarMascaraCEP(e.target.value);
+      const digitos = e.target.value.replace(/\D/g, '');
+      if (digitos.length === 8) {
+        buscarCEP(digitos);
+      }
+    });
+
+    inputCep.addEventListener('blur', function (e) {
+      const digitos = e.target.value.replace(/\D/g, '');
+      if (digitos.length === 8) {
+        buscarCEP(digitos);
+      }
+    });
+
+    function buscarCEPManual() {
+      const digitos = inputCep.value.replace(/\D/g, '');
+      if (digitos.length !== 8) {
+        const status = document.getElementById('cepStatus');
+        status.style.color = '#dc2626';
+        status.textContent = '⚠️ Informe os 8 números do CEP.';
+        inputCep.focus();
+        return;
+      }
+      buscarCEP(digitos);
+    }
+
+    async function buscarCEP(cep) {
+      const status = document.getElementById('cepStatus');
+      status.style.color = '#0f4c81';
+      status.textContent = '⏳ Buscando endereço...';
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const data = await res.json();
+        if (data.erro) {
+          status.style.color = '#dc2626';
+          status.textContent = '⚠️ CEP não encontrado. Preencha o endereço manualmente.';
+          return;
+        }
+        document.getElementById('rua').value = data.logradouro || '';
+        document.getElementById('bairro').value = data.bairro || '';
+        document.getElementById('cidade').value = data.localidade || '';
+        document.getElementById('estado').value = data.uf || '';
+        status.style.color = '#15803d';
+        status.textContent = '✅ Endereço localizado! Informe o número da rua.';
+        document.getElementById('numero').focus();
+      } catch (err) {
+        status.style.color = '#dc2626';
+        status.textContent = '⚠️ Falha ao consultar CEP. Preencha manualmente.';
+      }
+    }
+
+    document.getElementById('estado').addEventListener('input', function (e) {
+      e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
+    });
+
+    function copiarParaOS() {
+      const compl = document.getElementById('complemento').value.trim();
+      const texto = [
+        '=== DADOS PARA ORDEM DE SERVIÇO ===',
+        `Cliente: ${document.getElementById('nome').value}`,
+        `WhatsApp: ${document.getElementById('whatsapp').value}`,
+        `${tipoDocAtual}: ${document.getElementById('documento').value}`,
+        `CEP: ${document.getElementById('cep').value}`,
+        `Endereço: ${document.getElementById('rua').value}, Nº ${document.getElementById('numero').value}${compl ? ' - ' + compl : ''}`,
+        `Bairro: ${document.getElementById('bairro').value} - ${document.getElementById('cidade').value}/${document.getElementById('estado').value}`,
+        `Equipamento: ${document.getElementById('equipamento').value}`,
+        `Modelo: ${document.getElementById('modelo').value}`,
+        `Defeito: ${document.getElementById('defeito').value}`
+      ].join('\n');
+
+      navigator.clipboard.writeText(texto).then(() => {
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 4000);
+      });
+    }
+  </script>
+</body>
+</html>
